@@ -110,6 +110,8 @@ React UI
 
 ## Benchmarks
 
+### Native indexing and search
+
 One native run on an Apple M3 with Apple Clang 17, C++17 and `-O3`, using all 20,000 papers. The [benchmark harness](backend/benchmarks/EngineBenchmark.cpp) times the inverted index separately from loading the corpus and building the suggestion structures.
 
 | Index workers | Build time | Speedup |
@@ -126,6 +128,34 @@ One native run on an Apple M3 with Apple Clang 17, C++17 and `-O3`, using all 20
 | Autocomplete, five suggestions | 500 | 0.003 ms | 0.014 ms | 0.015 ms |
 
 The harness runs 30 distinct queries, repeats them ten times, then tests ten prefixes over 50 rounds. The small first-pass sample makes its upper percentiles sensitive to individual queries. These measurements exclude network overhead and concurrent traffic.
+
+### Concurrent HTTP load test (`oha`)
+
+**1,749,864 completed requests across six trials.** Every measured request returned HTTP 200. No client errors or deadline aborts were recorded.
+
+| Workload | Total HTTP 200 | Median req/s | Cache hits | p50 (ms) | p95 (ms) | p99 (ms) | p99.9 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mixed | 805,543 | **18,156** | 83.35% | 1.43 | 4.20 | 22.63 | 140.57 |
+| Hot cache | 944,321 | **21,390** | 100.00% | 1.26 | 3.29 | 21.42 | 123.36 |
+
+- **Mixed** draws from 600 ordered pairs of 25 distinct terms, exceeding the 500-entry cache.
+- **Hot cache** repeats `dijkstra shortest path` after warm-up.
+
+Each workload ran three times with `oha` 1.17.0, 50 concurrent HTTP connections and `k=10`. Each trial used a fresh Linux container on Docker Desktop on an Apple M3, with a 3-second warm-up followed by 15 seconds of load. The client ran on the same Mac over loopback. The `-w` flag lets outstanding requests finish.
+
+Throughput and each latency percentile are medians of the three trial values. Cache hit rates use the combined changes in `/api/stats` counters across measured intervals. Each trial’s hits plus misses matched its HTTP 200 count. [View individual trials](backend/benchmarks/http_results.csv).
+
+<details>
+<summary>Reproduce the HTTP benchmark</summary>
+
+Run from the repository root with Docker, Python 3 and `oha` 1.17.0 installed. The [benchmark script](backend/benchmarks/http_benchmark.py) chooses temporary loopback ports and prints one JSON record per trial.
+
+```bash
+docker build -f backend/Dockerfile -t csseek:oha-bench .
+python3 backend/benchmarks/http_benchmark.py
+```
+
+</details>
 
 ## Native build
 
