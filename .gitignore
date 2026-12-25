@@ -1,0 +1,8 @@
+data/cs_corpus.jsonl
+
+backend/build/
+*.o
+*.out
+
+.DS_Store
+.vscode/
