@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/**
+backend/build/
+backend/cmake-build-*/
+**/.DS_Store
+!data/
+!data/cs_corpus.jsonl.gz

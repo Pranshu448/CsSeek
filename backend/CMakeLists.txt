@@ -33,3 +33,13 @@ target_link_libraries(csseek_core PUBLIC Threads::Threads)
 
 add_executable(csseek_server src/main.cpp)
 target_link_libraries(csseek_server PRIVATE csseek_core)
+
+# Unit Tests
+enable_testing()
+add_executable(csseek_tests tests/UnitTests.cpp)
+target_link_libraries(csseek_tests PRIVATE csseek_core)
+add_test(NAME UnitTests COMMAND csseek_tests)
+
+# Benchmarks
+add_executable(csseek_bench benchmarks/EngineBenchmark.cpp)
+target_link_libraries(csseek_bench PRIVATE csseek_core)

@@ -8,6 +8,9 @@
 #include "csseek/Server.hpp"
 
 int main(int argc, char* argv[]) {
+    
+    std::cout << std::unitbuf;
+
     std::string corpus_path = (argc > 1) ? argv[1] : "../data/cs_corpus.jsonl";
 
     int port = 8080;

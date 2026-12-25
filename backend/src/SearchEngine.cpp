@@ -114,8 +114,11 @@ SearchResponse SearchEngine::search(const SearchQuery& query) {
     response.cache_hit = false;
     response.latency_ms = std::chrono::duration<double, std::milli>(end - start).count();
 
-    cache_.put(cache_key, response);
+    if (response.total_hits > 0) {
+        cache_.put(cache_key, response);
+    }
     return response;
+
 }
 
 std::vector<std::string> SearchEngine::autocomplete(const std::string& input, int limit) const {
